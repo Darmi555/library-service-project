@@ -1,6 +1,12 @@
+from datetime import date
+
 from django.db import transaction
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin, CreateModelMixin
+from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from borrowings.models import Borrowing
@@ -37,3 +43,15 @@ class BorrowingViewSet(CreateModelMixin, ListModelMixin, RetrieveModelMixin, Gen
             book = serializer.validated_data["book"]
             book.inventory -= 1
             book.save()
+
+    @action(detail=True, methods=["post"], url_path="return")
+    def return_borrowing(self, request, pk=None):
+        borrowing = self.get_object()
+        if borrowing.actual_return_date is not None:
+            raise ValidationError("This borrowing has already been returned")
+        with transaction.atomic():
+            borrowing.actual_return_date = date.today()
+            borrowing.save()
+            borrowing.book.inventory += 1
+            borrowing.book.save()
+        return Response({"detail": "Book has been returned"}, status=status.HTTP_200_OK)
