@@ -24,3 +24,6 @@ class Borrowing(models.Model):
                 name="actual_return_date_greater_than_borrow_date_or_is_null",
             )
         ]
+
+    def __str__(self):
+        return f"{self.book} - {self.user} - {self.borrow_date}"
