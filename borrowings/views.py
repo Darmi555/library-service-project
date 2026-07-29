@@ -1,4 +1,5 @@
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from django.db import transaction
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import RetrieveModelMixin, ListModelMixin, CreateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
@@ -20,4 +21,8 @@ class BorrowingViewSet(CreateModelMixin, ListModelMixin, RetrieveModelMixin, Gen
         return BorrowSerializer
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        with transaction.atomic():
+            serializer.save(user=self.request.user)
+            book = serializer.validated_data["book"]
+            book.inventory -= 1
+            book.save()

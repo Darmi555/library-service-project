@@ -18,3 +18,8 @@ class BorrowCreateSerializer(serializers.ModelSerializer):
         model=Borrowing
         fields = ("book", "expected_return_date")
 
+    def validate(self, attrs):
+        book = attrs["book"]
+        if book.inventory < 1:
+            raise serializers.ValidationError(f"'{book.title}' is out of stock")
+        return attrs
