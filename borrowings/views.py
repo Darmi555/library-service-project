@@ -11,6 +11,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from borrowings.models import Borrowing
 from borrowings.serializers import BorrowSerializer, BorrowCreateSerializer
+from payments.services import create_stripe_session
 
 
 class BorrowingViewSet(CreateModelMixin, ListModelMixin, RetrieveModelMixin, GenericViewSet):
@@ -39,10 +40,10 @@ class BorrowingViewSet(CreateModelMixin, ListModelMixin, RetrieveModelMixin, Gen
 
     def perform_create(self, serializer):
         with transaction.atomic():
-            serializer.save(user=self.request.user)
-            book = serializer.validated_data["book"]
-            book.inventory -= 1
-            book.save()
+            borrowing = serializer.save(user=self.request.user)
+            borrowing.book.inventory -= 1
+            borrowing.book.save()
+            return create_stripe_session(borrowing)
 
     @action(detail=True, methods=["post"], url_path="return")
     def return_borrowing(self, request, pk=None):

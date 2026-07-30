@@ -1,10 +1,10 @@
 from rest_framework import routers
 
-from borrowings.views import BorrowingViewSet
+from payments.views import PaymentViewSet
 
 router = routers.DefaultRouter()
 
-router.register("", BorrowingViewSet)
+router.register("", PaymentViewSet)
 
 
 urlpatterns = router.urls
