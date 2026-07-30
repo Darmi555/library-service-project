@@ -20,8 +20,8 @@ def create_stripe_session(borrowing):
                 "quantity": 1,
             }
         ],
-        success_url="http://localhost:8000/success/",
-        cancel_url="http://localhost:8000/cancel/",
+        success_url="http://localhost:8000/api/payments/success/?session_id={CHECKOUT_SESSION_ID}",
+        cancel_url="http://localhost:8000/api/payments/cancel/",
     )
     payment = Payment.objects.create(
         status=StatusType.PENDING,
